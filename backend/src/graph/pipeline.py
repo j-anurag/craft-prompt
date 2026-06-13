@@ -11,29 +11,34 @@ from src.memory.session_store import session_store
 
 logger = get_logger(__name__)
 
+
 def should_loop_or_exit(state: AgentState) -> str:
     logger = get_logger(__name__)
 
     # Always exit on error
     if state.get("error"):
-        logger.warning(f"[Router] Error detected — forcing exit to output")
+        logger.warning("[Router] Error detected — forcing exit to output")
         return "output"
 
     # Exit if review passed
     if state.get("review_passed"):
-        logger.info(f"[Router] Review passed (score={state.get('reviewer_score', 0):.2f}) — routing to output")
+        logger.info(
+            f"[Router] Review passed (score={state.get('reviewer_score', 0):.2f}) — routing to output")
         return "output"
 
     # Exit if max iterations reached
     current = state.get("iteration_count", 0)
     max_iter = state.get("max_iterations", 3)
     if current >= max_iter:
-        logger.warning(f"[Router] Max iterations ({max_iter}) reached — forcing exit to output")
+        logger.warning(
+            f"[Router] Max iterations ({max_iter}) reached — forcing exit to output")
         return "output"
 
     # Loop back to enhancer
-    logger.info(f"[Router] Review failed (score={state.get('reviewer_score', 0):.2f}) — looping back to enhancer (iteration {current}/{max_iter})")
+    logger.info(
+        f"[Router] Review failed (score={state.get('reviewer_score', 0):.2f}) — looping back to enhancer (iteration {current}/{max_iter})")
     return "enhancer"
+
 
 def build_pipeline():
     graph = StateGraph(AgentState)
@@ -62,15 +67,18 @@ def build_pipeline():
 
     return graph.compile()
 
+
 pipeline = build_pipeline()
+
 
 def run_pipeline(initial_state: dict) -> AgentState:
     config = get_config()
-    
+
     if "iteration_count" not in initial_state:
         initial_state["iteration_count"] = 0
     if "max_iterations" not in initial_state:
-        initial_state["max_iterations"] = config.get("agents", {}).get("max_review_iterations", 3)
+        initial_state["max_iterations"] = config.get(
+            "agents", {}).get("max_review_iterations", 3)
     if "enhancement_version" not in initial_state:
         initial_state["enhancement_version"] = 1
     if "review_passed" not in initial_state:
@@ -81,12 +89,14 @@ def run_pipeline(initial_state: dict) -> AgentState:
         initial_state["error"] = None
     if "history" not in initial_state:
         session_id = initial_state.get("session_id")
-        history_text = session_store.get_history_text(session_id) if session_id else ""
-        initial_state["history"] = [{"role": "system", "content": history_text}] if history_text else []
-        
+        history_text = session_store.get_history_text(
+            session_id) if session_id else ""
+        initial_state["history"] = [
+            {"role": "system", "content": history_text}] if history_text else []
+
     session_id = initial_state.get("session_id", "unknown")
     logger.info(f"Starting pipeline run for session {session_id}")
-    
+
     try:
         final_state = pipeline.invoke(initial_state)
         logger.info(f"Completed pipeline run for session {session_id}")

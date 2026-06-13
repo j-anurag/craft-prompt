@@ -6,9 +6,11 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from src.utils.config_loader import get_config
 from src.utils.logger import get_logger
 from src.api.middleware import log_requests, validate_content_type
+from src.api.routes import router
 
 config = get_config()
 logger = get_logger(__name__)
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -34,6 +36,7 @@ app.add_middleware(
 app.add_middleware(BaseHTTPMiddleware, dispatch=log_requests)
 app.add_middleware(BaseHTTPMiddleware, dispatch=validate_content_type)
 
+
 @app.get("/health")
 def health_check():
     return {
@@ -42,5 +45,5 @@ def health_check():
         "environment": config["app"]["environment"]
     }
 
-from src.api.routes import router
+
 app.include_router(router, prefix="/api/v1")

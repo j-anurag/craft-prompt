@@ -5,9 +5,11 @@ from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
 
+
 class SessionStore:
     _instance = None
-    
+    sessions: dict = {}
+
     def __new__(cls):
         if cls._instance is None:
             cls._instance = super(SessionStore, cls).__new__(cls)
@@ -17,7 +19,7 @@ class SessionStore:
     def create_session(self) -> str:
         session_id = str(uuid.uuid4())
         now = datetime.utcnow()
-        
+
         self.sessions[session_id] = {
             "session_id": session_id,
             "created_at": now,
@@ -26,7 +28,7 @@ class SessionStore:
             "files": [],
             "context_summary": ""
         }
-        
+
         logger.info(f"Created session {session_id}")
         return session_id
 
@@ -37,28 +39,29 @@ class SessionStore:
         session = self.get_session(session_id)
         if not session:
             return
-            
+
         config = get_config()
-        max_history_turns = config.get("memory", {}).get("max_history_turns", 20)
-        
+        max_history_turns = config.get(
+            "memory", {}).get("max_history_turns", 20)
+
         session["history"].append({
             "role": role,
             "content": content,
             "timestamp": datetime.utcnow()
         })
-        
+
         session["last_active"] = datetime.utcnow()
-        
+
         if len(session["history"]) > max_history_turns:
             session["history"] = session["history"][-max_history_turns:]
-            
+
         logger.info(f"Added turn for role {role} in session {session_id}")
 
     def add_file(self, session_id: str, filename: str):
         session = self.get_session(session_id)
         if not session:
             return
-            
+
         if filename not in session["files"]:
             session["files"].append(filename)
             session["last_active"] = datetime.utcnow()
@@ -68,7 +71,7 @@ class SessionStore:
         session = self.get_session(session_id)
         if not session:
             return
-            
+
         session["context_summary"] = summary
         session["last_active"] = datetime.utcnow()
         logger.info(f"Updated context summary for session {session_id}")
@@ -77,7 +80,7 @@ class SessionStore:
         session = self.get_session(session_id)
         if not session:
             return ""
-            
+
         lines = []
         for turn in session["history"]:
             role = turn["role"].capitalize()
@@ -88,21 +91,21 @@ class SessionStore:
                 lines.append(f"[{ts_str}] {role}: {content}")
             else:
                 lines.append(f"{role}: {content}")
-            
+
         return "\n".join(lines) + "\n"
 
     def get_full_session(self, session_id: str) -> dict | None:
         session = self.get_session(session_id)
         if not session:
             return None
-        
+
         # Format timestamps as isoformat
         result = session.copy()
         if "created_at" in result and isinstance(result["created_at"], datetime):
             result["created_at"] = result["created_at"].isoformat()
         if "last_active" in result and isinstance(result["last_active"], datetime):
             result["last_active"] = result["last_active"].isoformat()
-            
+
         history = []
         for turn in result["history"]:
             t = turn.copy()
@@ -136,14 +139,15 @@ class SessionStore:
         config = get_config()
         ttl_minutes = config.get("memory", {}).get("session_ttl_minutes", 60)
         cutoff = datetime.utcnow() - timedelta(minutes=ttl_minutes)
-        
+
         expired_ids = []
         for sid, session in self.sessions.items():
             if session["last_active"] < cutoff:
                 expired_ids.append(sid)
-                
+
         for sid in expired_ids:
             del self.sessions[sid]
             logger.info(f"Cleaned up expired session {sid}")
+
 
 session_store = SessionStore()
