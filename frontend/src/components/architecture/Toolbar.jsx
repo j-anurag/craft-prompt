@@ -1,4 +1,4 @@
-import { Download, Save, RefreshCw, LayoutGrid, Sun, Moon } from 'lucide-react'
+import { Download, Save, LayoutGrid, Sun, Moon } from 'lucide-react'
 import { useArchitectureStore } from '../../store/architectureStore.js'
 import { toPng, toSvg } from 'html-to-image'
 import toast from 'react-hot-toast'

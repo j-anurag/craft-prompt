@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { User, Sparkles, FileText, Pencil, RefreshCw, X, Check, Copy, Send } from 'lucide-react'
-import TechniqueTag from './TechniqueTag.jsx'
-import { formatScore, scoreColor, formatTimestamp } from '../utils/formatters.js'
+import { Pencil, Check, Copy } from 'lucide-react'
 import clsx from 'clsx'
 import ReactMarkdown from 'react-markdown'
 
@@ -80,7 +78,7 @@ function UserTurn({ turn, onResubmit }) {
 
 // ... (UserTurn remains unchanged, so we'll just replace AssistantTurn) ...
 
-function AssistantTurn({ turn, onRegenerate }) {
+function AssistantTurn({ turn }) {
   const data = turn.result || turn
   const initialContent = data.enhanced_prompt || data.content
   const [content, setContent] = useState(initialContent)
@@ -167,15 +165,6 @@ function AssistantTurn({ turn, onRegenerate }) {
               >
                 {copied ? <Check size={14} className="text-green-400" /> : <Copy size={14} />}
               </button>
-              {data.original_prompt && (
-                <button
-                  onClick={() => onRegenerate(data.original_prompt)}
-                  className="p-1.5 rounded-md hover:text-surface-100 transition-colors duration-200"
-                  title="Regenerate response"
-                >
-                  <Send size={14} />
-                </button>
-              )}
             </div>
           </div>
           
@@ -183,10 +172,15 @@ function AssistantTurn({ turn, onRegenerate }) {
           <div className="p-5 text-sm text-surface-100 leading-relaxed font-sans">
             <ReactMarkdown
               components={{
+                // eslint-disable-next-line no-unused-vars
                 ul: ({node, ...props}) => <ul className="list-disc pl-5 my-2 space-y-1" {...props} />,
+                // eslint-disable-next-line no-unused-vars
                 ol: ({node, ...props}) => <ol className="list-decimal pl-5 my-2 space-y-1" {...props} />,
+                // eslint-disable-next-line no-unused-vars
                 li: ({node, ...props}) => <li className="pl-1 leading-relaxed" {...props} />,
+                // eslint-disable-next-line no-unused-vars
                 p: ({node, ...props}) => <p className="mb-4 last:mb-0 leading-relaxed" {...props} />,
+                // eslint-disable-next-line no-unused-vars
                 strong: ({node, ...props}) => <strong className="font-semibold text-surface-50" {...props} />
               }}
             >
@@ -215,7 +209,7 @@ export default function ChatWindow({ turns = [], onResubmit }) {
         {turns.map((turn, i) => (
           turn.role === 'user'
             ? <UserTurn key={i} turn={turn} onResubmit={onResubmit} />
-            : <AssistantTurn key={i} turn={turn} onRegenerate={onResubmit} />
+            : <AssistantTurn key={i} turn={turn} />
         ))}
       </div>
 

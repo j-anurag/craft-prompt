@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { Send, Sparkles, ChevronDown, ChevronUp, Paperclip } from 'lucide-react'
+import { Send, Sparkles, Paperclip } from 'lucide-react'
 import { useDropzone } from 'react-dropzone'
 import toast from 'react-hot-toast'
 import clsx from 'clsx'
@@ -22,6 +22,7 @@ export default function PromptInput({
 
   useEffect(() => {
     if (initialValue) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setPrompt(initialValue)
       textareaRef.current?.focus()
     }
@@ -39,6 +40,9 @@ export default function PromptInput({
     const trimmed = prompt.trim()
     if (!trimmed || loading || disabled) return
     onSubmit(trimmed, context.trim() || null)
+    setPrompt('')
+    setContext('')
+    setShowContext(false)
   }
 
   const handleKeyDown = (e) => {

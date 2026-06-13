@@ -6,7 +6,7 @@ import {
 import ReactMarkdown from 'react-markdown'
 import TechniqueTag from './TechniqueTag.jsx'
 import {
-  formatScore, scoreColor, scoreBadgeClass
+  formatScore, scoreBadgeClass
 } from '../utils/formatters.js'
 import clsx from 'clsx'
 import toast from 'react-hot-toast'

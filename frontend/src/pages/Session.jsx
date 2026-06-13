@@ -16,7 +16,6 @@ export default function Session() {
   const [uploadedFiles, setUploadedFiles] = useState([])
   const [loading, setLoading] = useState(false)
   const [turns, setTurns] = useState([])
-  const [latestResult, setLatestResult] = useState(null)
   const [isInitializing, setIsInitializing] = useState(true)
 
   // Load existing session history if not 'new' or 'test'
@@ -48,7 +47,7 @@ export default function Session() {
         if (data.files) {
           setUploadedFiles(data.files.map(f => ({ filename: f })))
         }
-      } catch (err) {
+      } catch {
         toast.error('Failed to load session history')
       } finally {
         setIsInitializing(false)
@@ -82,7 +81,6 @@ export default function Session() {
   const handleClearSession = async () => {
     if (sessionId === 'new' || sessionId === 'test') {
       setTurns([])
-      setLatestResult(null)
       return
     }
     try {
@@ -91,8 +89,7 @@ export default function Session() {
       toast.success('Session cleared')
       navigate('/session/new', { replace: true })
       setTurns([])
-      setLatestResult(null)
-    } catch (err) {
+    } catch {
       toast.error('Failed to clear session')
     } finally {
       setLoading(false)
@@ -101,7 +98,7 @@ export default function Session() {
 
   const handleSubmit = async (prompt, context) => {
     setLoading(true)
-    setLatestResult(null)
+    
     
     const userTurn = {
       role: 'user',
@@ -116,7 +113,6 @@ export default function Session() {
         navigate(`/session/${data.session_id}`, { replace: true })
       }
 
-      setLatestResult(data)
       const assistantTurn = {
         role: 'assistant',
         result: data,
