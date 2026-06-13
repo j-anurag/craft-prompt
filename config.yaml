@@ -1,0 +1,34 @@
+app:
+  name: prompt-enhancer
+  version: 1.0.0
+  environment: development
+
+llm:
+  provider: groq
+  model: openai/gpt-oss-120b
+  temperature: 0.7
+  max_tokens: 2048
+
+ingestion:
+  chunk_size: 512
+  chunk_overlap: 64
+  supported_formats: [pdf, md, txt]
+  max_file_size_mb: 10
+
+vectorstore:
+  provider: chromadb
+  persist_dir: ./chroma_db
+  collection_name: prompt_context
+
+agents:
+  max_review_iterations: 3
+  techniques:
+    - role_prompting
+    - few_shot
+    - chain_of_thought
+    - prompt_chaining
+    - constraints_formatting
+
+memory:
+  session_ttl_minutes: 60
+  max_history_turns: 20

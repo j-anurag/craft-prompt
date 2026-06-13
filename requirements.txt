@@ -1,0 +1,15 @@
+fastapi
+uvicorn
+python-multipart
+python-dotenv
+pydantic
+loguru
+langchain
+langchain-google-genai
+langgraph
+llama-index
+llama-index-readers-file
+chromadb
+sentence-transformers
+pypdf
+markdown
