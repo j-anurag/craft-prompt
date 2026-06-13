@@ -9,3 +9,4 @@ build/
 *.log
 chroma_db/
 .DS_Store
+agent/skills/
